@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsideNMIET - Official Event Platform | Nutan Maharashtra Institute of Engineering & Technology</title>
+    <meta name="description" content="Your one-stop destination for every official NMIET event. Discover, register, and stay updated with all college events at Nutan Maharashtra Institute of Engineering & Technology.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #f97316;
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .scroll-hidden::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .scroll-hidden {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .modal {
+            display: none;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #3b82f6;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .admin-hidden {
+            display: none !important;
+        }
+
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(255,255,255,0.2);
+            border-left: 4px solid #f97316;
+        }
+
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #3b82f6;
+        }
+        
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-effect border-b border-gray-200 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center cursor-pointer" onclick="router.navigate('home')">
+                    <div class="w-12 h-12 bg-gradient-to-br from-primary-600 to-primary-900 rounded-xl flex items-center justify-center mr-3 shadow-lg">
+                        <span class="text-white font-bold text-xl">IN</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Inside<span class="text-accent-500">NMIET</span></h1>
+                        <p class="text-xs text-gray-500 font-medium">Official Event Platform</p>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="router.navigate('home')" class="nav-link text-gray-700 hover:text-primary-600 font-medium transition">Home</button>
+                    <button onclick="router.navigate('browse')" class="nav-link text-gray-700 hover:text-primary-600 font-medium transition">Browse Events</button>
+                    <button onclick="router.navigate('about')" class="nav-link text-gray-700 hover:text-primary-600 font-medium transition">About</button>
+                    <button onclick="router.navigate('team')" class="nav-link text-gray-700 hover:text-primary-600 font-medium transition">Team</button>
+                </div>
+
+                <button onclick="ui.toggleMobileMenu()" class="md:hidden text-gray-700 hover:text-primary-600 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-200 shadow-lg">
+            <div class="px-4 pt-4 pb-6 space-y-1">
+                <button onclick="router.navigate('home')" class="block w-full text-left px-4 py-3 text-gray-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg font-medium transition">Home</button>
+                <button onclick="router.navigate('browse')" class="block w-full text-left px-4 py-3 text-gray-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg font-medium transition">Browse Events</button>
+                <button onclick="router.navigate('about')" class="block w-full text-left px-4 py-3 text-gray-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg font-medium transition">About</button>
+                <button onclick="router.navigate('team')" class="block w-full text-left px-4 py-3 text-gray-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg font-medium transition">Team</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal fixed inset-0 z-50 items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 my-8 overflow-hidden">
+            <div class="bg-gradient-to-r from-accent-500 to-accent-600 p-6 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="text-xl font-bold">Event Registration</h3>
+                    <p id="regEventTitle" class="text-sm opacity-90 mt-1">Event Name</p>
+                </div>
+                <button onclick="ui.closeRegistrationModal()" class="hover:bg-white hover:bg-opacity-20 rounded-full p-2 transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form id="registrationForm" onsubmit="events.handleRegistration(event)">
+                    <input type="hidden" id="regEventId">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Full Name *</label>
+                        <input type="text" id="regName" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-accent-500 focus:ring-2 focus:ring-accent-200 outline-none transition" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Phone Number *</label>
+                        <input type="tel" id="regPhone" pattern="[0-9]{10}" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-accent-500 focus:ring-2 focus:ring-accent-200 outline-none transition" placeholder="10-digit mobile number" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Email (Optional)</label>
+                        <input type="email" id="regEmail" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-accent-500 focus:ring-2 focus:ring-accent-200 outline-none transition">
+                    </div>
+                    <div class="mb-6">
+                        <label class="flex items-start cursor-pointer">
+                            <input type="checkbox" id="regConsent" class="mt-1 mr-3 w-4 h-4 text-accent-500 border-gray-300 rounded focus:ring-accent-500" required>
+                            <span class="text-sm text-gray-600">I agree to receive event updates via SMS/WhatsApp regarding this event and future NMIET events. I understand that standard message rates may apply. *</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 rounded-lg transition shadow-lg flex items-center justify-center">
+                        <span id="regBtnText">Complete Registration</span>
+                        <div id="regLoader" class="loader ml-2 hidden"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white px-6 py-4 rounded-lg shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center">
+        <i id="toastIcon" class="fas fa-check-circle text-green-400 mr-3 text-xl"></i>
+        <div>
+            <h4 id="toastTitle" class="font-bold">Success</h4>
+            <p id="toastMessage" class="text-sm text-gray-300">Operation completed successfully</p>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="pt-20">
+        
+        <!-- HOME PAGE -->
+        <section id="home" class="page-section">
+            <div class="relative bg-gradient-to-br from-primary-900 via-primary-800 to-primary-900 text-white overflow-hidden">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.05\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 relative z-10">
+                    <div class="grid lg:grid-cols-2 gap-12 items-center">
+                        <div data-aos="fade-right">
+                            <div class="inline-block bg-accent-500 text-white px-4 py-1 rounded-full text-sm font-semibold mb-6 animate-pulse">
+                                <i class="fas fa-star mr-2"></i>Official NMIET Platform
+                            </div>
+                            <h1 class="text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                                Your One-Stop Destination for <span class="text-accent-500">Every Official NMIET Event</span>
+                            </h1>
+                            <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                                Never miss opportunities due to scattered announcements. Discover, register, and stay updated with all verified college events in one trusted place.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <button onclick="router.navigate('browse')" class="bg-accent-500 hover:bg-accent-600 text-white px-8 py-4 rounded-full font-bold text-lg transition shadow-xl hover:shadow-2xl transform hover:-translate-y-1 flex items-center justify-center">
+                                    <i class="fas fa-calendar-alt mr-2"></i>Browse Events
+                                </button>
+                                <button onclick="ui.scrollToSection('upcoming-events')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white border-2 border-white border-opacity-30 px-8 py-4 rounded-full font-bold text-lg transition backdrop-blur-sm flex items-center justify-center">
+                                    <i class="fas fa-arrow-down mr-2"></i>View Upcoming
+                                </button>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-8 mt-12 pt-8 border-t border-white border-opacity-20">
+                                <div>
+                                    <div class="text-3xl font-bold text-accent-500" id="statTotalEvents">0</div>
+                                    <div class="text-sm text-gray-400">Events This Year</div>
+                                </div>
+                                <div>
+                                    <div class="text-3xl font-bold text-accent-500" id="statTotalRegistrations">0</div>
+                                    <div class="text-sm text-gray-400">Student Registrations</div>
+                                </div>
+                                <div>
+                                    <div class="text-3xl font-bold text-accent-500" id="statVerifiedEvents">100%</div>
+                                    <div class="text-sm text-gray-400">Verified Events</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="hidden lg:block relative" data-aos="fade-left">
+                            <div class="relative">
+                                <div class="absolute inset-0 bg-accent-500 rounded-3xl transform rotate-3 opacity-20"></div>
+                                <div class="bg-white rounded-3xl p-6 shadow-2xl relative overflow-hidden" id="featuredEventCard">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h3 class="font-bold text-gray-800">Featured Event</h3>
+                                        <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">LIVE</span>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl p-6 text-white mb-4">
+                                        <div class="text-sm opacity-90 mb-2">Loading...</div>
+                                        <h4 class="text-2xl font-bold mb-2">Loading...</h4>
+                                        <p class="text-sm opacity-80 mb-4">Please wait...</p>
+                                        <div class="flex items-center text-sm">
+                                            <i class="fas fa-calendar mr-2"></i> Loading...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="absolute bottom-0 left-0 right-0">
+                    <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="#f9fafb"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div id="adsContainer" class="hidden"></div>
+
+            <div id="upcoming-events" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-10" data-aos="fade-up">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-2">Upcoming Events</h2>
+                        <p class="text-gray-600">Don't miss out on these exciting opportunities</p>
+                    </div>
+                    <button onclick="router.navigate('browse')" class="mt-4 md:mt-0 text-primary-600 hover:text-primary-700 font-semibold flex items-center">
+                        View All Events <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                
+                <div id="upcomingEventsContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="col-span-3 text-center py-12">
+                        <div class="loader mx-auto mb-4"></div>
+                        <p class="text-gray-500">Loading events...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-100 py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-10" data-aos="fade-up">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-900 mb-2">Recently Happened</h2>
+                            <p class="text-gray-600">Events from the last 10 days</p>
+                        </div>
+                        <span class="mt-4 md:mt-0 bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-semibold">
+                            <i class="fas fa-history mr-2"></i>Last 10 Days
+                        </span>
+                    </div>
+                    
+                    <div id="recentEventsContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="col-span-3 text-center py-12">
+                            <div class="loader mx-auto mb-4"></div>
+                            <p class="text-gray-500">Loading recent events...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-primary-600 to-primary-800 py-16">
+                <div class="max-w-4xl mx-auto px-4 text-center text-white" data-aos="zoom-in">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Never Miss an Event!</h2>
+                    <p class="text-xl text-gray-200 mb-8">Get instant updates via WhatsApp and SMS. Stay connected with everything happening on campus.</p>
+                    
+                    <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 max-w-2xl mx-auto border border-white border-opacity-20">
+                        <form onsubmit="events.handleNotificationSignup(event)" class="flex flex-col md:flex-row gap-4">
+                            <input type="tel" id="notifyPhone" placeholder="Enter your phone number" class="flex-1 px-6 py-4 rounded-full text-gray-900 outline-none focus:ring-4 focus:ring-accent-500 focus:ring-opacity-50" pattern="[0-9]{10}" required>
+                            <button type="submit" class="bg-accent-500 hover:bg-accent-600 text-white px-8 py-4 rounded-full font-bold transition shadow-lg whitespace-nowrap">
+                                <i class="fab fa-whatsapp mr-2"></i>Get Updates
+                            </button>
+                        </form>
+                        <p class="text-sm text-gray-300 mt-4">
+                            <i class="fas fa-shield-alt mr-2"></i>We respect your privacy. Unsubscribe anytime.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BROWSE EVENTS PAGE -->
+        <section id="browse" class="page-section hidden">
+            <div class="bg-primary-900 py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h1 class="text-4xl font-bold text-white mb-4" data-aos="fade-up">Browse All Events</h1>
+                    <p class="text-gray-300 text-lg" data-aos="fade-up" data-aos-delay="100">Find events by category, date, or search by name</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 sticky top-24 z-30" data-aos="fade-down">
+                    <div class="grid md:grid-cols-4 gap-4">
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
+                            <input type="text" id="searchInput" placeholder="Search events..." onkeyup="events.filterEvents()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none">
+                        </div>
+                        
+                        <select id="categoryFilter" onchange="events.filterEvents()" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none bg-white">
+                            <option value="">All Categories</option>
+                            <option value="technical">Technical</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="sports">Sports</option>
+                            <option value="workshop">Workshops</option>
+                            <option value="guest-lecture">Guest Lectures</option>
+                        </select>
+                        
+                        <select id="dateFilter" onchange="events.filterEvents()" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none bg-white">
+                            <option value="">All Dates</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                        
+                        <select id="statusFilter" onchange="events.filterEvents()" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none bg-white">
+                            <option value="">All Status</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    
+                    <div id="activeFilters" class="flex flex-wrap gap-2 mt-4 hidden"></div>
+                </div>
+
+                <div id="allEventsContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="col-span-3 text-center py-12">
+                        <div class="loader mx-auto mb-4"></div>
+                        <p class="text-gray-500">Loading events...</p>
+                    </div>
+                </div>
+                
+                <div id="noResults" class="hidden text-center py-16">
+                    <div class="text-6xl mb-4">🔍</div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">No events found</h3>
+                    <p class="text-gray-600">Try adjusting your filters or search query</p>
+                    <button onclick="events.resetFilters()" class="mt-4 text-primary-600 hover:text-primary-700 font-semibold">Clear all filters</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVENT DETAIL PAGE -->
+        <section id="event-detail" class="page-section hidden">
+            <div class="bg-gray-900 text-white py-12">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <button onclick="router.navigate('browse')" class="text-gray-400 hover:text-white mb-4 flex items-center transition">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Events
+                    </button>
+                    <div id="eventDetailContent">
+                        <div class="text-center py-12">
+                            <div class="loader mx-auto mb-4"></div>
+                            <p class="text-gray-400">Loading event details...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT PAGE -->
+        <section id="about" class="page-section hidden">
+            <div class="bg-primary-900 py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-aos="fade-up">
+                    <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">About InsideNMIET</h1>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">The official event discovery, marketing, and outreach platform for NMIET</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+                    <div data-aos="fade-right">
+                        <div class="inline-block bg-accent-100 text-accent-600 px-4 py-2 rounded-full text-sm font-bold mb-4">Our Mission</div>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-6">Why InsideNMIET Exists</h2>
+                        <div class="prose prose-lg text-gray-600 space-y-4">
+                            <p>Students at NMIET often miss out on great opportunities because event information is scattered across multiple platforms or lost in group chats. Important announcements don't always reach everyone at the right time.</p>
+                            <p><strong class="text-primary-700">InsideNMIET solves this problem</strong> by acting as a single, reliable source of truth for all official college events. It is also the official marketing and outreach community of Nutan Maharashtra Institute of Engineering & Technology, ensuring events and initiatives are promoted in a structured and consistent manner.</p>
+                            <p>Every event on InsideNMIET is <span class="bg-green-100 text-green-800 px-2 py-1 rounded font-semibold">verified and approved</span> before publishing, ensuring students see only legitimate and official updates.</p>
+                        </div>
+                    </div>
+                    <div class="relative" data-aos="fade-left">
+                        <div class="absolute inset-0 bg-primary-500 rounded-3xl transform -rotate-3 opacity-10"></div>
+                        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800&auto=format&fit=crop" alt="Students collaborating" class="rounded-3xl shadow-2xl relative z-10 w-full">
+                    </div>
+                </div>
+
+                <div class="mb-20">
+                    <h2 class="text-3xl font-bold text-center text-gray-900 mb-12" data-aos="fade-up">How We Help</h2>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="bg-white p-8 rounded-2xl shadow-lg card-hover border-t-4 border-primary-500" data-aos="fade-up" data-aos-delay="0">
+                            <div class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mb-6">
+                                <i class="fas fa-globe text-3xl text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">One Platform, All Events</h3>
+                            <p class="text-gray-600">No more scattered announcements. Every official NMIET event in one trusted place.</p>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-2xl shadow-lg card-hover border-t-4 border-accent-500" data-aos="fade-up" data-aos-delay="100">
+                            <div class="w-16 h-16 bg-accent-100 rounded-2xl flex items-center justify-center mb-6">
+                                <i class="fas fa-users text-3xl text-accent-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Community-Driven</h3>
+                            <p class="text-gray-600">Clubs, committees, and communities can submit events easily through our streamlined process.</p>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-2xl shadow-lg card-hover border-t-4 border-green-500" data-aos="fade-up" data-aos-delay="200">
+                            <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mb-6">
+                                <i class="fas fa-shield-alt text-3xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Quality Controlled</h3>
+                            <p class="text-gray-600">Events are reviewed and approved by authorized admins before publishing.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-gray-50 to-gray-100 rounded-3xl p-8 md:p-12" data-aos="zoom-in">
+                    <div class="grid md:grid-cols-4 gap-8 text-center">
+                        <div>
+                            <div class="text-4xl font-bold text-primary-600 mb-2" id="aboutStatVerified">100%</div>
+                            <div class="text-gray-600 font-medium">Verified Events</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-primary-600 mb-2" id="aboutStatApproval">24h</div>
+                            <div class="text-gray-600 font-medium">Approval Process</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-primary-600 mb-2" id="aboutStatUsers">0</div>
+                            <div class="text-gray-600 font-medium">Active Users</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-primary-600 mb-2" id="aboutStatClubs">50+</div>
+                            <div class="text-gray-600 font-medium">Clubs & Committees</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEAM PAGE -->
+        <section id="team" class="page-section hidden">
+            <div class="bg-primary-900 py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-aos="fade-up">
+                    <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">Our Team</h1>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">Meet the leaders behind InsideNMIET</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden card-hover" data-aos="fade-up">
+                        <div class="h-32 bg-gradient-to-r from-primary-600 to-primary-800"></div>
+                        <div class="px-8 pb-8 relative">
+                            <div class="w-32 h-32 bg-white rounded-full p-1 absolute -top-16 left-1/2 transform -translate-x-1/2 shadow-lg">
+                                <div class="w-full h-full bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-4xl text-gray-400"></i>
+                                </div>
+                            </div>
+                            <div class="pt-20 text-center">
+                                <h3 class="text-2xl font-bold text-gray-900 mb-1">Chirag Gadiya</h3>
+                                <p class="text-accent-600 font-semibold mb-4">President</p>
+                                <p class="text-gray-600 mb-6">Leading the InsideNMIET initiative to transform how students discover and engage with campus events.</p>
+                                <div class="flex justify-center space-x-4">
+                                    <a href="#" class="w-10 h-10 bg-gray-100 hover:bg-blue-600 hover:text-white rounded-full flex items-center justify-center transition text-gray-600">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-gray-100 hover:bg-gray-900 hover:text-white rounded-full flex items-center justify-center transition text-gray-600">
+                                        <i class="fab fa-github"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-gray-100 hover:bg-blue-400 hover:text-white rounded-full flex items-center justify-center transition text-gray-600">
+                                        <i class="fab fa-twitter"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-xl overflow-hidden card-hover" data-aos="fade-up" data-aos-delay="100">
+                        <div class="h-32 bg-gradient-to-r from-accent-500 to-accent-600"></div>
+                        <div class="px-8 pb-8 relative">
+                            <div class="w-32 h-32 bg-white rounded-full p-1 absolute -top-16 left-1/2 transform -translate-x-1/2 shadow-lg">
+                                <div class="w-full h-full bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-4xl text-gray-400"></i>
+                                </div>
+                            </div>
+                            <div class="pt-20 text-center">
+                                <h3 class="text-2xl font-bold text-gray-900 mb-1">Shrutika Patil</h3>
+                                <p class="text-accent-600 font-semibold mb-4">Vice President</p>
+                                <p class="text-gray-600 mb-6">Coordinating event operations and ensuring seamless communication between clubs and students.</p>
+                                <div class="flex justify-center space-x-4">
+                                    <a href="#" class="w-10 h-10 bg-gray-100 hover:bg-blue-600 hover:text-white rounded-full flex items-center justify-center transition text-gray-600">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-gray-100 hover:bg-gray-900 hover:text-white rounded-full flex items-center justify-center transition text-gray-600">
+                                        <i class="fab fa-github"></i>
+                                    </a>
+                                    <a href="#" class="w-10 h-10 bg-gray-100 hover:bg-blue-400 hover:text-white rounded-full flex items-center justify-center transition text-gray-600">
+                                        <i class="fab fa-twitter"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16 text-center" data-aos="fade-up">
+                    <div class="bg-gradient-to-r from-primary-50 to-accent-50 rounded-2xl p-8 md:p-12 inline-block max-w-2xl">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Want to Join Our Team?</h3>
+                        <p class="text-gray-600 mb-6">We're always looking for passionate students to help us improve the platform.</p>
+                        <a href="mailto:insidenmiet@gmail.com" class="bg-primary-600 hover:bg-primary-700 text-white px-8 py-3 rounded-full font-bold transition shadow-lg inline-block">
+                            Get in Touch
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUBMIT EVENT PAGE -->
+        <section id="submit-event" class="page-section hidden">
+            <div class="bg-primary-900 py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-aos="fade-up">
+                    <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">Submit an Event</h1>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">Propose a new event for the NMIET community</p>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="bg-white rounded-2xl shadow-xl p-8" data-aos="fade-up">
+                    <form id="submitEventForm" onsubmit="events.handleEventSubmission(event)">
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Event Title *</label>
+                                <input type="text" name="title" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Category *</label>
+                                <select name="category" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none bg-white" required>
+                                    <option value="technical">Technical</option>
+                                    <option value="cultural">Cultural</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="workshop">Workshop</option>
+                                    <option value="guest-lecture">Guest Lecture</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Date *</label>
+                                <input type="date" name="date" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Time *</label>
+                                <input type="time" name="time" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Venue *</label>
+                            <input type="text" name="venue" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Description *</label>
+                            <textarea name="description" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition resize-none" required></textarea>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Organizer/Club Name *</label>
+                            <input type="text" name="organizer" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">External Registration Link (optional)</label>
+                            <input type="url" name="registration_link" placeholder="https://..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition">
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Event Image URL</label>
+                            <input type="url" name="image" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition">
+                        </div>
+
+                        <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-lg transition shadow-lg flex items-center justify-center">
+                            <span id="submitEventBtnText">Submit for Approval</span>
+                            <div id="submitEventLoader" class="loader ml-2 hidden"></div>
+                        </button>
+                        
+                        <p class="text-sm text-gray-500 text-center mt-4">
+                            <i class="fas fa-info-circle mr-1"></i> Your event will be reviewed by admins before being published.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="admin" class="page-section hidden">
+            <div class="bg-gray-900 text-white py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Admin Dashboard</h1>
+                        <p class="text-gray-400 text-sm">Welcome back, <span id="adminName">Admin</span></p>
+                    </div>
+                    <button onclick="auth.logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm font-semibold transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-primary-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Events</p>
+                                <p class="text-2xl font-bold text-gray-900" id="adminStatTotalEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-calendar text-primary-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-green-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Active Events</p>
+                                <p class="text-2xl font-bold text-gray-900" id="adminStatActiveEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-accent-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Pending Approval</p>
+                                <p class="text-2xl font-bold text-gray-900" id="adminStatPendingEvents">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-accent-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-clock text-accent-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-purple-500">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Registrations</p>
+                                <p class="text-2xl font-bold text-gray-900" id="adminStatTotalRegistrations">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-users text-purple-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md mb-6">
+                    <div class="border-b border-gray-200">
+                        <nav class="flex -mb-px">
+                            <button onclick="admin.switchTab('events')" id="tab-events" class="admin-tab w-1/3 py-4 px-6 text-center border-b-2 border-primary-500 text-primary-600 font-semibold">
+                                <i class="fas fa-calendar mr-2"></i>Event Management
+                            </button>
+                            <button onclick="admin.switchTab('registrations')" id="tab-registrations" class="admin-tab w-1/3 py-4 px-6 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-semibold">
+                                <i class="fas fa-users mr-2"></i>Registrations
+                            </button>
+                            <button onclick="admin.switchTab('queries')" id="tab-queries" class="admin-tab w-1/3 py-4 px-6 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-semibold">
+                                <i class="fas fa-envelope mr-2"></i>Queries
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div id="panel-events" class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">Event Approval Queue</h3>
+                            <button onclick="router.navigate('submit-event')" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+                                <i class="fas fa-plus mr-2"></i>Add Event
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="p-4 font-semibold text-gray-700 rounded-tl-lg">Event Name</th>
+                                        <th class="p-4 font-semibold text-gray-700">Date</th>
+                                        <th class="p-4 font-semibold text-gray-700">Category</th>
+                                        <th class="p-4 font-semibold text-gray-700">Status</th>
+                                        <th class="p-4 font-semibold text-gray-700">Registrations</th>
+                                        <th class="p-4 font-semibold text-gray-700 rounded-tr-lg">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminEventsTable" class="divide-y divide-gray-200">
+                                    <tr><td colspan="6" class="p-8 text-center text-gray-500">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="panel-registrations" class="p-6 hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-gray-900">All Registrations</h3>
+                            <button onclick="admin.exportRegistrations()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+                                <i class="fas fa-download mr-2"></i>Export CSV
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="p-4 font-semibold text-gray-700">Name</th>
+                                        <th class="p-4 font-semibold text-gray-700">Event</th>
+                                        <th class="p-4 font-semibold text-gray-700">Phone</th>
+                                        <th class="p-4 font-semibold text-gray-700">Date</th>
+                                        <th class="p-4 font-semibold text-gray-700">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminRegistrationsTable" class="divide-y divide-gray-200">
+                                    <tr><td colspan="5" class="p-8 text-center text-gray-500">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="panel-queries" class="p-6 hidden">
+                        <h3 class="text-lg font-bold text-gray-900 mb-6">User Queries & Feedback</h3>
+                        <div id="adminQueriesList" class="space-y-4">
+                            <p class="text-gray-500 text-center py-8">No queries at the moment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUPERADMIN DASHBOARD -->
+        <section id="superadmin" class="page-section hidden">
+            <div class="flex h-screen bg-gray-100">
+                <!-- Left Sidebar -->
+                <div class="w-64 bg-gray-900 text-white flex flex-col">
+                    <div class="p-6 border-b border-gray-800">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-900 rounded-lg flex items-center justify-center mr-3">
+                                <span class="text-white font-bold">IN</span>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-lg">Super Admin</h2>
+                                <p class="text-xs text-gray-400">Full system control</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <nav class="flex-1 py-4">
+                        <button onclick="superadmin.switchTab('overview')" id="sidebar-overview" class="sidebar-item w-full text-left px-6 py-3 flex items-center active">
+                            <i class="fas fa-chart-line w-6"></i>
+                            <span>Overview</span>
+                        </button>
+                        <button onclick="superadmin.switchTab('event-review')" id="sidebar-event-review" class="sidebar-item w-full text-left px-6 py-3 flex items-center">
+                            <i class="fas fa-clipboard-check w-6"></i>
+                            <span>Event Review</span>
+                        </button>
+                        <button onclick="superadmin.switchTab('communities')" id="sidebar-communities" class="sidebar-item w-full text-left px-6 py-3 flex items-center">
+                            <i class="fas fa-users w-6"></i>
+                            <span>Communities</span>
+                        </button>
+                        <button onclick="superadmin.switchTab('admin-users')" id="sidebar-admin-users" class="sidebar-item w-full text-left px-6 py-3 flex items-center">
+                            <i class="fas fa-user-shield w-6"></i>
+                            <span>Admin Users</span>
+                        </button>
+                        <button onclick="superadmin.switchTab('ads')" id="sidebar-ads" class="sidebar-item w-full text-left px-6 py-3 flex items-center">
+                            <i class="fas fa-ad w-6"></i>
+                            <span>Ads</span>
+                        </button>
+                        <button onclick="superadmin.switchTab('settings')" id="sidebar-settings" class="sidebar-item w-full text-left px-6 py-3 flex items-center">
+                            <i class="fas fa-cog w-6"></i>
+                            <span>Settings</span>
+                        </button>
+                    </nav>
+                    
+                    <div class="p-4 border-t border-gray-800">
+                        <button onclick="auth.logout()" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition flex items-center justify-center">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="flex-1 overflow-auto">
+                    <div class="p-8">
+                        <!-- Overview Section -->
+                        <div id="superadmin-overview" class="superadmin-section">
+                            <h1 class="text-3xl font-bold text-gray-900 mb-8">Dashboard Overview</h1>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+                                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-primary-500">
+                                    <p class="text-gray-500 text-sm">Total Events</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="sa-stat-total-events">0</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-yellow-500">
+                                    <p class="text-gray-500 text-sm">Pending Review</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="sa-stat-pending">0</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-green-500">
+                                    <p class="text-gray-500 text-sm">Approved</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="sa-stat-approved">0</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-red-500">
+                                    <p class="text-gray-500 text-sm">Rejected</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="sa-stat-rejected">0</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-purple-500">
+                                    <p class="text-gray-500 text-sm">Communities</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="sa-stat-communities">0</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-500">
+                                    <p class="text-gray-500 text-sm">Admin Users</p>
+                                    <p class="text-3xl font-bold text-gray-900" id="sa-stat-admins">0</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl shadow-md p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Recent Events</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="p-4 font-semibold text-gray-700">Event</th>
+                                                <th class="p-4 font-semibold text-gray-700">Organizer</th>
+                                                <th class="p-4 font-semibold text-gray-700">Date</th>
+                                                <th class="p-4 font-semibold text-gray-700">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sa-recent-events" class="divide-y divide-gray-200">
+                                            <tr><td colspan="4" class="p-8 text-center text-gray-500">Loading...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Event Review Section -->
+                        <div id="superadmin-event-review" class="superadmin-section hidden">
+                            <div class="flex justify-between items-center mb-6">
+                                <h1 class="text-3xl font-bold text-gray-900">Event Review</h1>
+                                <select id="sa-event-filter" onchange="superadmin.filterEvents()" class="px-4 py-2 border border-gray-300 rounded-lg focus:border-primary-500 outline-none">
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                    <option value="cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                            
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="p-4 font-semibold text-gray-700">Event</th>
+                                                <th class="p-4 font-semibold text-gray-700">Organizer</th>
+                                                <th class="p-4 font-semibold text-gray-700">Date</th>
+                                                <th class="p-4 font-semibold text-gray-700">Status</th>
+                                                <th class="p-4 font-semibold text-gray-700">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sa-event-review-table" class="divide-y divide-gray-200">
+                                            <tr><td colspan="5" class="p-8 text-center text-gray-500">Loading...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Communities Section -->
+                        <div id="superadmin-communities" class="superadmin-section hidden">
+                            <h1 class="text-3xl font-bold text-gray-900 mb-6">Communities</h1>
+                            <div class="bg-white rounded-xl shadow-md p-6">
+                                <div id="sa-communities-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <p class="text-gray-500 col-span-3 text-center py-8">Loading communities...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Users Section -->
+                        <div id="superadmin-admin-users" class="superadmin-section hidden">
+                            <h1 class="text-3xl font-bold text-gray-900 mb-6">Admin Users</h1>
+                            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="p-4 font-semibold text-gray-700">Name</th>
+                                                <th class="p-4 font-semibold text-gray-700">Email</th>
+                                                <th class="p-4 font-semibold text-gray-700">Role</th>
+                                                <th class="p-4 font-semibold text-gray-700">Joined</th>
+                                                <th class="p-4 font-semibold text-gray-700">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sa-users-table" class="divide-y divide-gray-200">
+                                            <tr><td colspan="5" class="p-8 text-center text-gray-500">Loading...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ads Section -->
+                        <div id="superadmin-ads" class="superadmin-section hidden">
+                            <div class="flex justify-between items-center mb-6">
+                                <h1 class="text-3xl font-bold text-gray-900">Advertisements</h1>
+                                <button onclick="superadmin.openAddAdModal()" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+                                    <i class="fas fa-plus mr-2"></i>Add Ad
+                                </button>
+                            </div>
+                            <div id="sa-ads-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <p class="text-gray-500 col-span-3 text-center py-8">Loading ads...</p>
+                            </div>
+                        </div>
+
+                        <!-- Settings Section -->
+                        <div id="superadmin-settings" class="superadmin-section hidden">
+                            <h1 class="text-3xl font-bold text-gray-900 mb-6">System Settings</h1>
+                            <div class="bg-white rounded-xl shadow-md p-6 max-w-2xl">
+                                <div class="flex items-center justify-between py-4 border-b border-gray-200">
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900">Maintenance Mode</h3>
+                                        <p class="text-sm text-gray-500">Disable public access to the site</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="setting-maintenance" class="sr-only peer" onchange="superadmin.toggleSetting('maintenance')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between py-4">
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900">Event Submissions</h3>
+                                        <p class="text-sm text-gray-500">Allow communities to submit new events</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="setting-submissions" class="sr-only peer" checked onchange="superadmin.toggleSetting('submissions')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Ad Modal -->
+        <div id="addAdModal" class="modal fixed inset-0 z-50 items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-900">Add New Advertisement</h3>
+                    <button onclick="superadmin.closeAddAdModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="addAdForm" onsubmit="superadmin.handleAddAd(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Title *</label>
+                        <input type="text" id="adTitle" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 outline-none" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Link URL *</label>
+                        <input type="url" id="adLink" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 outline-none" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Image URL</label>
+                        <input type="url" id="adImage" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 outline-none">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Position</label>
+                        <select id="adPosition" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 outline-none bg-white">
+                            <option value="home_top">Home Top</option>
+                            <option value="sidebar">Sidebar</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-lg transition">
+                        Add Advertisement
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- LOGIN PAGE -->
+        <section id="login" class="page-section hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-900 to-primary-800">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-gradient-to-br from-primary-600 to-primary-900 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white font-bold text-2xl">IN</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Admin Login</h2>
+                    <p class="text-gray-600">Sign in to access the dashboard</p>
+                </div>
+                
+                <form id="loginForm" onsubmit="auth.handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                        <input type="email" id="loginEmail" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                        <input type="password" id="loginPassword" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" required>
+                    </div>
+                    <button type="submit" id="loginBtn" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-lg transition shadow-lg flex items-center justify-center">
+                        <span id="loginBtnText">Sign In</span>
+                        <div id="loginLoader" class="loader ml-2 hidden"></div>
+                    </button>
+                </form>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="router.navigate('home')" class="text-gray-500 hover:text-gray-700 text-sm">
+                        <i class="fas fa-arrow-left mr-1"></i>Back to Home
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-900 rounded-lg flex items-center justify-center mr-3">
+                            <span class="text-white font-bold">IN</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Inside<span class="text-accent-500">NMIET</span></h3>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        The official event discovery and marketing platform for Nutan Maharashtra Institute of Engineering & Technology.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><button onclick="router.navigate('home')" class="hover:text-white transition">Home</button></li>
+                        <li><button onclick="router.navigate('browse')" class="hover:text-white transition">Browse Events</button></li>
+                        <li><button onclick="router.navigate('about')" class="hover:text-white transition">About Us</button></li>
+                        <li><button onclick="router.navigate('team')" class="hover:text-white transition">Our Team</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">FAQs</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Connect</h4>
+                    <div class="flex space-x-4 mb-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary-600 rounded-full flex items-center justify-center transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-full flex items-center justify-center transition">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-blue-400 rounded-full flex items-center justify-center transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        <a href="mailto:insidenmiet@gmail.com" class="hover:text-white transition"><i class="fas fa-envelope mr-2"></i>insidenmiet@gmail.com</a><br>
+                        <a href="tel:+917066495013" class="hover:text-white transition"><i class="fas fa-phone mr-2"></i>+91 7066495013</a>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-500 text-sm mb-4 md:mb-0">
+                    © 2026 InsideNMIET. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // SUPABASE CONFIGURATION
+        // ==========================================
+        const SUPABASE_URL = 'https://nzybtjvfgqamyajyvvpj.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_ynFGh9uH0hIRy60kmmH89Q_xRclZ-sb';
+        
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // ==========================================
+        // UTILITY MODULE
+        // ==========================================
+        const utils = {
+            generateId() {
+                return crypto.randomUUID();
+            },
+            
+            formatDate(dateString) {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('en-IN', options);
+            },
+            
+            getCategoryColor(category) {
+                const colors = {
+                    'technical': 'bg-blue-100 text-blue-800',
+                    'cultural': 'bg-purple-100 text-purple-800',
+                    'sports': 'bg-green-100 text-green-800',
+                    'workshop': 'bg-orange-100 text-orange-800',
+                    'guest-lecture': 'bg-red-100 text-red-800'
+                };
+                return colors[category] || 'bg-gray-100 text-gray-800';
+            },
+            
+            getCategoryIcon(category) {
+                const icons = {
+                    'technical': 'fa-laptop-code',
+                    'cultural': 'fa-music',
+                    'sports': 'fa-running',
+                    'workshop': 'fa-tools',
+                    'guest-lecture': 'fa-microphone'
+                };
+                return icons[category] || 'fa-calendar';
+            },
+            
+            checkEventStatus(event) {
+                if (event.status === "completed") return true;
+                if (event.status === "cancelled") return true;
+                const eventDate = new Date(event.date);
+                eventDate.setHours(23, 59, 59, 999);
+                return eventDate < new Date();
+            },
+            
+            formatTimeForDisplay(timeStr) {
+                if (!timeStr) return '';
+                const [hours, minutes] = timeStr.split(':');
+                const hour = parseInt(hours);
+                const ampm = hour >= 12 ? 'PM' : 'AM';
+                const displayHour = hour % 12 || 12;
+                return `${displayHour}:${minutes} ${ampm}`;
+            }
+        };
+
+        // ==========================================
+        // UI MODULE
+        // ==========================================
+        const ui = {
+            toggleMobileMenu() {
+                const menu = document.getElementById('mobileMenu');
+                menu.classList.toggle('hidden');
+            },
+            
+            scrollToSection(sectionId) {
+                document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+            },
+            
+            closeRegistrationModal() {
+                document.getElementById('registrationModal').classList.remove('active');
+                document.body.style.overflow = 'auto';
+                document.getElementById('registrationForm').reset();
+            },
+            
+            openRegistrationModal(eventId, eventTitle) {
+                document.getElementById('regEventId').value = eventId;
+                document.getElementById('regEventTitle').textContent = eventTitle;
+                document.getElementById('registrationModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            },
+            
+            showToast(title, message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const icon = document.getElementById('toastIcon');
+                const titleEl = document.getElementById('toastTitle');
+                const messageEl = document.getElementById('toastMessage');
+
+                titleEl.textContent = title;
+                messageEl.textContent = message;
+
+                if (type === 'error') {
+                    icon.className = 'fas fa-exclamation-circle text-red-400 mr-3 text-xl';
+                } else {
+                    icon.className = 'fas fa-check-circle text-green-400 mr-3 text-xl';
+                }
+
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            },
+            
+            createEventCard(event) {
+                const isCompleted = utils.checkEventStatus(event);
+                const statusBadge = isCompleted ? 
+                    '<span class="bg-gray-500 text-white px-3 py-1 rounded-full text-xs font-bold">COMPLETED</span>' :
+                    '<span class="status-badge bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">UPCOMING</span>';
+                
+                const buttonText = isCompleted ? 'View Details' : 'Register Now';
+                const buttonClass = isCompleted ? 
+                    'bg-gray-600 hover:bg-gray-700' : 
+                    'bg-accent-500 hover:bg-accent-600';
+                
+                let buttonAction;
+                if (isCompleted) {
+                    buttonAction = `events.viewDetails('${event.id}')`;
+                } else if (event.registration_link) {
+                    buttonAction = `window.open('${event.registration_link}', '_blank')`;
+                } else {
+                    buttonAction = `ui.openRegistrationModal('${event.id}', '${event.title.replace(/'/g, "\\'")}')`;
+                }
+                
+                return `
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover border border-gray-100" data-aos="fade-up">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="${event.image || 'https://via.placeholder.com/800x400?text=No+Image'}" alt="${event.title}" class="w-full h-full object-cover transition hover:scale-110 duration-500">
+                            <div class="absolute top-4 left-4">
+                                <span class="${utils.getCategoryColor(event.category)} px-3 py-1 rounded-full text-xs font-bold uppercase">
+                                    <i class="fas ${utils.getCategoryIcon(event.category)} mr-1"></i>${event.category}
+                                </span>
+                            </div>
+                            <div class="absolute top-4 right-4">
+                                ${statusBadge}
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-1">${event.title}</h3>
+                            <p class="text-gray-600 text-sm mb-4 line-clamp-2">${event.description}</p>
+                            
+                            <div class="space-y-2 mb-4 text-sm text-gray-500">
+                                <div class="flex items-center">
+                                    <i class="fas fa-calendar-alt w-5 text-primary-600"></i>
+                                    <span>${utils.formatDate(event.date)}</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-clock w-5 text-primary-600"></i>
+                                    <span>${event.time}</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-map-marker-alt w-5 text-primary-600"></i>
+                                    <span class="truncate">${event.venue}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                                <div class="text-xs text-gray-500">
+                                    <i class="fas fa-users mr-1"></i>${event.registration_count || 0} registered
+                                </div>
+                                <button onclick="${buttonAction}" 
+                                        class="${buttonClass} text-white px-6 py-2 rounded-lg font-semibold text-sm transition shadow-md">
+                                    ${buttonText}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            renderAds(ads) {
+                const container = document.getElementById('adsContainer');
+                if (!ads || ads.length === 0) {
+                    container.classList.add('hidden');
+                    return;
+                }
+                
+                const activeAds = ads.filter(ad => ad.active && ad.position === 'home_top');
+                if (activeAds.length === 0) {
+                    container.classList.add('hidden');
+                    return;
+                }
+                
+                container.classList.remove('hidden');
+                container.innerHTML = activeAds.map(ad => `
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50 py-12 border-y border-amber-100">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div class="flex items-center gap-4" data-aos="fade-right">
+                                    <div class="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-bullhorn text-amber-600 text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-900">${ad.title}</h3>
+                                        <p class="text-gray-600 text-sm">Sponsored content</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4" data-aos="fade-left">
+                                    ${ad.image ? `<img src="${ad.image}" alt="" class="h-12 object-contain">` : ''}
+                                    <a href="${ad.link || '#'}" target="_blank" class="bg-amber-500 hover:bg-amber-600 text-white px-6 py-3 rounded-xl font-semibold transition shadow-md">
+                                        Learn More
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        // ==========================================
+        // ROUTER MODULE
+        // ==========================================
+        const router = {
+            currentRoute: null,
+            
+            async navigate(route) {
+                try {
+                    // Check authentication for protected routes
+                    if (route === 'admin' || route === 'superadmin' || route === 'submit-event') {
+                        const { data: { session } } = await supabaseClient.auth.getSession();
+                        
+                        if (!session) {
+                            this.navigate('login');
+                            return;
+                        }
+                        
+                        const { data: profile } = await supabaseClient
+                            .from('profiles')
+                            .select('role')
+                            .eq('id', session.user.id)
+                            .single();
+                        
+                        if (route === 'superadmin' && profile?.role !== 'superadmin') {
+                            ui.showToast('Access Denied', 'Superadmin privileges required', 'error');
+                            this.navigate('home');
+                            return;
+                        }
+                        
+                        if (route === 'admin' && !['admin', 'superadmin'].includes(profile?.role)) {
+                            ui.showToast('Access Denied', 'Admin privileges required', 'error');
+                            this.navigate('home');
+                            return;
+                        }
+                        
+                        if (route === 'submit-event' && !['admin', 'superadmin'].includes(profile?.role)) {
+                            ui.showToast('Access Denied', 'Admin privileges required', 'error');
+                            this.navigate('home');
+                            return;
+                        }
+                    }
+                    
+                    // Hide all sections
+                    document.querySelectorAll('.page-section').forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    
+                    // Close mobile menu
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                    
+                    // Show target section
+                    const section = document.getElementById(route);
+                    if (section) {
+                        section.classList.remove('hidden');
+                        this.currentRoute = route;
+                        window.scrollTo(0, 0);
+                        
+                        // Load route-specific data
+                        if (route === 'home') await events.loadHome();
+                        if (route === 'browse') await events.loadBrowse();
+                        if (route === 'admin') await admin.load();
+                        if (route === 'superadmin') await superadmin.load();
+                        
+                        window.history.pushState({ route }, '', `#${route}`);
+                    }
+                    
+                    AOS.refresh();
+                } catch (error) {
+                    console.error('Navigation error:', error);
+                    ui.showToast('Error', 'Navigation failed', 'error');
+                }
+            },
+            
+            init() {
+                window.addEventListener('popstate', (e) => {
+                    const route = e.state?.route || window.location.hash.slice(1) || 'home';
+                    this.navigate(route);
+                });
+                
+                const initialRoute = window.location.hash.slice(1) || 'home';
+                this.navigate(initialRoute);
+            }
+        };
+
+        // ==========================================
+        // AUTH MODULE
+        // ==========================================
+        const auth = {
+            user: null,
+            profile: null,
+
+            async init() {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session) {
+                    this.user = session.user;
+                    await this.loadProfile();
+                }
+
+                supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    if (event === 'SIGNED_IN') {
+                        this.user = session.user;
+                        await this.loadProfile();
+                    } else if (event === 'SIGNED_OUT') {
+                        this.user = null;
+                        this.profile = null;
+                    }
+                });
+            },
+
+            async loadProfile() {
+                if (!this.user) return;
+                
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', this.user.id)
+                        .single();
+                    
+                    if (error) throw error;
+                    this.profile = data;
+                } catch (error) {
+                    console.error('Error loading profile:', error);
+                    this.profile = null;
+                }
+            },
+
+            hasRole(roles) {
+                return this.profile && roles.includes(this.profile.role);
+            },
+
+            async handleLogin(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                const btnText = document.getElementById('loginBtnText');
+                const loader = document.getElementById('loginLoader');
+                
+                btnText.textContent = 'Signing in...';
+                loader.classList.remove('hidden');
+                
+                try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+                    
+                    if (error) throw error;
+                    
+                    this.user = data.user;
+                    await this.loadProfile();
+                    
+                    if (!this.profile) {
+                        throw new Error('Failed to load user profile');
+                    }
+                    
+                    ui.showToast('Welcome', `Logged in as ${this.profile.full_name || 'Admin'}`, 'success');
+                    
+                    // Navigate based on role
+                    if (this.profile.role === 'superadmin') {
+                        await router.navigate('superadmin');
+                    } else if (this.profile.role === 'admin') {
+                        await router.navigate('admin');
+                    } else {
+                        await router.navigate('home');
+                    }
+                    
+                } catch (err) {
+                    console.error("Login failed:", err);
+                    ui.showToast('Error', err.message || 'Login failed', 'error');
+                } finally {
+                    btnText.textContent = 'Sign In';
+                    loader.classList.add('hidden');
+                }
+            },
+
+            async logout() {
+                await supabaseClient.auth.signOut();
+                this.user = null;
+                this.profile = null;
+                await router.navigate('home');
+                ui.showToast('Logged Out', 'You have been successfully logged out.', 'success');
+            }
+        };
+
+        // ==========================================
+        // EVENTS MODULE
+        // ==========================================
+        const events = {
+            allEvents: [],
+            registrations: [],
+            realtimeSubscription: null,
+            
+            async initRealtime() {
+                this.realtimeSubscription = supabaseClient
+                    .channel('public:events')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, (payload) => {
+                        this.handleRealtimeUpdate(payload);
+                    })
+                    .subscribe();
+            },
+            
+            handleRealtimeUpdate(payload) {
+                if (router.currentRoute === 'home') {
+                    this.loadHome();
+                } else if (router.currentRoute === 'browse') {
+                    this.loadBrowse();
+                } else if (router.currentRoute === 'admin') {
+                    admin.load();
+                } else if (router.currentRoute === 'superadmin') {
+                    superadmin.load();
+                }
+            },
+            
+            async loadHome() {
+                try {
+                    const { data: eventsData, error } = await supabaseClient
+                        .from('events')
+                        .select('*')
+                        .eq('status', 'approved')
+                        .order('date', { ascending: true });
+                    
+                    if (error) throw error;
+                    
+                    this.allEvents = eventsData || [];
+                    
+                    const currentYear = new Date().getFullYear();
+                    const yearStart = `${currentYear}-01-01`;
+                    const yearEnd = `${currentYear}-12-31`;
+                    
+                    const { count: totalEvents } = await supabaseClient
+                        .from('events')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('status', 'approved')
+                        .gte('date', yearStart)
+                        .lte('date', yearEnd);
+                    
+                    const { count: totalRegistrations } = await supabaseClient
+                        .from('registrations')
+                        .select('*', { count: 'exact', head: true });
+                    
+                    document.getElementById('statTotalEvents').textContent = totalEvents || 0;
+                    document.getElementById('statTotalRegistrations').textContent = totalRegistrations || 0;
+                    document.getElementById('aboutStatUsers').textContent = totalRegistrations || 0;
+                    
+                    const { data: adsData } = await supabaseClient
+                        .from('ads')
+                        .select('*')
+                        .eq('active', true);
+                    
+                    ui.renderAds(adsData || []);
+                    
+                    const now = new Date();
+                    const upcoming = this.allEvents.filter(e => {
+                        const eventDate = new Date(e.date);
+                        eventDate.setHours(23, 59, 59, 999);
+                        return eventDate >= now;
+                    }).slice(0, 3);
+                    
+                    const tenDaysAgo = new Date();
+                    tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
+                    const recent = this.allEvents.filter(e => {
+                        const eventDate = new Date(e.date);
+                        return eventDate < now && eventDate >= tenDaysAgo;
+                    }).slice(0, 3);
+                    
+                    if (upcoming.length > 0) {
+                        const featured = upcoming[0];
+                        document.getElementById('featuredEventCard').innerHTML = `
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-gray-800">Featured Event</h3>
+                                <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">UPCOMING</span>
+                            </div>
+                            <div class="bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl p-6 text-white mb-4">
+                                <div class="text-sm opacity-90 mb-2">${featured.category}</div>
+                                <h4 class="text-2xl font-bold mb-2">${featured.title}</h4>
+                                <p class="text-sm opacity-80 mb-4 line-clamp-2">${featured.description}</p>
+                                <div class="flex items-center text-sm">
+                                    <i class="fas fa-calendar mr-2"></i> ${utils.formatDate(featured.date)}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    document.getElementById('upcomingEventsContainer').innerHTML = upcoming.length
+                        ? upcoming.map(e => ui.createEventCard(e)).join('')
+                        : '<div class="col-span-3 text-center py-12 text-gray-500">No upcoming events</div>';
+                    
+                    document.getElementById('recentEventsContainer').innerHTML = recent.length
+                        ? recent.map(e => ui.createEventCard(e)).join('')
+                        : '<div class="col-span-3 text-center py-12 text-gray-500">No recent events in the last 10 days</div>';
+                        
+                } catch (error) {
+                    console.error('Error loading home:', error);
+                }
+            },
+            
+            async loadBrowse() {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('events')
+                        .select('*')
+                        .eq('status', 'approved')
+                        .order('date', { ascending: true });
+
+                    if (error) throw error;
+
+                    this.allEvents = data || [];
+                    this.renderBrowseEvents(this.allEvents);
+
+                } catch (error) {
+                    console.error('Browse load error:', error);
+                }
+            },
+            
+            renderBrowseEvents(eventsToRender) {
+                const container = document.getElementById('allEventsContainer');
+                const noResults = document.getElementById('noResults');
+                
+                if (eventsToRender.length === 0) {
+                    container.innerHTML = '';
+                    noResults.classList.remove('hidden');
+                } else {
+                    noResults.classList.add('hidden');
+                    container.innerHTML = eventsToRender.map(e => ui.createEventCard(e)).join('');
+                }
+            },
+            
+            filterEvents() {
+                const search = document.getElementById('searchInput').value.toLowerCase();
+                const category = document.getElementById('categoryFilter').value;
+                const dateFilter = document.getElementById('dateFilter').value;
+                const status = document.getElementById('statusFilter').value;
+                
+                let filtered = [...this.allEvents];
+                
+                if (search) {
+                    filtered = filtered.filter(e => 
+                        e.title.toLowerCase().includes(search) || 
+                        e.description.toLowerCase().includes(search)
+                    );
+                }
+                
+                if (category) {
+                    filtered = filtered.filter(e => e.category === category);
+                }
+                
+                if (status) {
+                    filtered = filtered.filter(e => {
+                        const isCompleted = utils.checkEventStatus(e);
+                        return status === 'completed' ? isCompleted : !isCompleted;
+                    });
+                }
+                
+                if (dateFilter) {
+                    const today = new Date();
+                    filtered = filtered.filter(e => {
+                        const eventDate = new Date(e.date);
+                        if (dateFilter === 'today') {
+                            return eventDate.toDateString() === today.toDateString();
+                        } else if (dateFilter === 'week') {
+                            const weekLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                            return eventDate >= today && eventDate <= weekLater;
+                        } else if (dateFilter === 'month') {
+                            return eventDate.getMonth() === today.getMonth() && eventDate.getFullYear() === today.getFullYear();
+                        }
+                        return true;
+                    });
+                }
+                
+                this.renderBrowseEvents(filtered);
+            },
+            
+            resetFilters() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('categoryFilter').value = '';
+                document.getElementById('dateFilter').value = '';
+                document.getElementById('statusFilter').value = '';
+                this.filterEvents();
+            },
+            
+            async handleRegistration(e) {
+                e.preventDefault();
+                
+                const eventId = document.getElementById('regEventId').value;
+                const name = document.getElementById('regName').value;
+                const phone = document.getElementById('regPhone').value;
+                const email = document.getElementById('regEmail').value;
+                const consent = document.getElementById('regConsent').checked;
+                
+                document.getElementById('regBtnText').textContent = 'Processing...';
+                document.getElementById('regLoader').classList.remove('hidden');
+                
+                try {
+                    const { data: existing } = await supabaseClient
+                        .from('registrations')
+                        .select('*')
+                        .eq('event_id', eventId)
+                        .eq('phone', phone)
+                        .single();
+                    
+                    if (existing) {
+                        ui.showToast('Error', 'You have already registered for this event!', 'error');
+                        document.getElementById('regBtnText').textContent = 'Complete Registration';
+                        document.getElementById('regLoader').classList.add('hidden');
+                        return;
+                    }
+                    
+                    const { error: regError } = await supabaseClient
+                        .from('registrations')
+                        .insert([{
+                            event_id: eventId,
+                            name,
+                            phone,
+                            email,
+                            consent_sms: consent,
+                            consent_whatsapp: consent,
+                            status: 'confirmed'
+                        }]);
+                    
+                    if (regError) throw regError;
+                    
+                    ui.closeRegistrationModal();
+                    ui.showToast('Success', 'Registration successful!', 'success');
+                    await this.loadHome();
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message || 'Registration failed', 'error');
+                } finally {
+                    document.getElementById('regBtnText').textContent = 'Complete Registration';
+                    document.getElementById('regLoader').classList.add('hidden');
+                }
+            },
+            
+            async handleEventSubmission(e) {
+                e.preventDefault();
+                
+                if (!auth.user) {
+                    ui.showToast('Login Required', 'Please login to submit an event', 'error');
+                    router.navigate('login');
+                    return;
+                }
+                
+                const formData = new FormData(e.target);
+                
+                document.getElementById('submitEventBtnText').textContent = 'Submitting...';
+                document.getElementById('submitEventLoader').classList.remove('hidden');
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('events')
+                        .insert([{
+                            title: formData.get('title'),
+                            description: formData.get('description'),
+                            date: formData.get('date'),
+                            time: formData.get('time'),
+                            venue: formData.get('venue'),
+                            category: formData.get('category'),
+                            organizer: formData.get('organizer'),
+                            registration_link: formData.get('registration_link') || null,
+                            image: formData.get('image') || 'https://via.placeholder.com/800x400?text=Event',
+                            status: 'pending',
+                            created_by: auth.user.id
+                        }]);
+                    
+                    if (error) throw error;
+                    
+                    ui.showToast('Success', 'Event submitted for approval!');
+                    e.target.reset();
+                    setTimeout(() => router.navigate('home'), 2000);
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message || 'Failed to submit event', 'error');
+                } finally {
+                    document.getElementById('submitEventBtnText').textContent = 'Submit for Approval';
+                    document.getElementById('submitEventLoader').classList.add('hidden');
+                }
+            },
+            
+            async viewDetails(eventId) {
+                try {
+                    const { data: event, error } = await supabaseClient
+                        .from('events')
+                        .select('*')
+                        .eq('id', eventId)
+                        .single();
+                    
+                    if (error || !event) {
+                        ui.showToast('Error', 'Event not found', 'error');
+                        return;
+                    }
+                    
+                    const isCompleted = utils.checkEventStatus(event);
+                    
+                    let registrationButton;
+                    if (!isCompleted) {
+                        if (event.registration_link) {
+                            registrationButton = `
+                                <a href="${event.registration_link}" target="_blank" class="w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-4 rounded-xl transition shadow-lg mb-4 block text-center">
+                                    Register Now <i class="fas fa-external-link-alt ml-2"></i>
+                                </a>
+                            `;
+                        } else {
+                            registrationButton = `
+                                <button onclick="ui.openRegistrationModal('${event.id}', '${event.title.replace(/'/g, "\\'")}')" class="w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-4 rounded-xl transition shadow-lg mb-4">
+                                    Register Now
+                                </button>
+                            `;
+                        }
+                    } else {
+                        registrationButton = `
+                            <div class="bg-gray-100 text-gray-600 p-4 rounded-xl text-center mb-4">
+                                <i class="fas fa-check-circle text-3xl mb-2"></i>
+                                <p class="font-semibold">Event Completed</p>
+                            </div>
+                        `;
+                    }
+                    
+                    document.getElementById('eventDetailContent').innerHTML = `
+                        <div class="grid lg:grid-cols-3 gap-8">
+                            <div class="lg:col-span-2">
+                                <img src="${event.image || 'https://via.placeholder.com/800x400'}" alt="${event.title}" class="w-full h-96 object-cover rounded-2xl shadow-2xl mb-6">
+                                <div class="flex items-center space-x-4 mb-6">
+                                    <span class="${utils.getCategoryColor(event.category)} px-4 py-2 rounded-full text-sm font-bold uppercase">
+                                        ${event.category}
+                                    </span>
+                                    ${isCompleted ? 
+                                        '<span class="bg-gray-600 text-white px-4 py-2 rounded-full text-sm font-bold">COMPLETED</span>' :
+                                        '<span class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-bold status-badge">UPCOMING</span>'
+                                    }
+                                </div>
+                                <h1 class="text-4xl font-bold mb-4">${event.title}</h1>
+                                <p class="text-gray-300 text-lg leading-relaxed mb-8">${event.description}</p>
+                            </div>
+                            <div class="lg:col-span-1">
+                                <div class="bg-white text-gray-900 rounded-2xl p-6 sticky top-24">
+                                    <h3 class="text-2xl font-bold mb-4">Registration</h3>
+                                    <div class="mb-6">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-gray-600">Registered</span>
+                                            <span class="font-bold text-primary-600">${event.registration_count || 0} students</span>
+                                        </div>
+                                    </div>
+                                    ${registrationButton}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    router.navigate('event-detail');
+                    
+                } catch (error) {
+                    ui.showToast('Error', 'Failed to load event details', 'error');
+                }
+            },
+            
+            async handleNotificationSignup(e) {
+                e.preventDefault();
+                const phone = document.getElementById('notifyPhone').value;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('notification_subscribers')
+                        .insert([{ phone, source: 'homepage_cta' }]);
+                    
+                    if (error && error.code !== '23505') throw error;
+                    
+                    ui.showToast('Success', 'You will now receive event updates!', 'success');
+                    e.target.reset();
+                } catch (error) {
+                    ui.showToast('Error', 'Failed to subscribe', 'error');
+                }
+            }
+        };
+
+        // ==========================================
+        // ADMIN MODULE
+        // ==========================================
+        const admin = {
+            async load() {
+                if (!auth.user) {
+                    router.navigate('login');
+                    return;
+                }
+                
+                document.getElementById('adminName').textContent = auth.profile?.full_name || 'Admin';
+                await this.loadStats();
+                await this.loadEventsTable();
+                await this.loadRegistrationsTable();
+            },
+            
+            async loadStats() {
+                const { count: totalEvents } = await supabaseClient
+                    .from('events')
+                    .select('*', { count: 'exact', head: true });
+                
+                const today = new Date().toISOString().split('T')[0];
+                const { count: activeEvents } = await supabaseClient
+                    .from('events')
+                    .select('*', { count: 'exact', head: true })
+                    .gte('date', today)
+                    .eq('status', 'approved');
+                
+                const { count: pendingEvents } = await supabaseClient
+                    .from('events')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('status', 'pending');
+                
+                const { count: totalRegistrations } = await supabaseClient
+                    .from('registrations')
+                    .select('*', { count: 'exact', head: true });
+                
+                document.getElementById('adminStatTotalEvents').textContent = totalEvents || 0;
+                document.getElementById('adminStatActiveEvents').textContent = activeEvents || 0;
+                document.getElementById('adminStatPendingEvents').textContent = pendingEvents || 0;
+                document.getElementById('adminStatTotalRegistrations').textContent = totalRegistrations || 0;
+            },
+            
+            async loadEventsTable() {
+                let query = supabaseClient
+                    .from('events')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (auth.profile?.role === 'admin') {
+                    query = query.eq('created_by', auth.user.id);
+                }
+                
+                const { data: events, error } = await query;
+                
+                if (error) {
+                    console.error('Error loading events:', error);
+                    return;
+                }
+                
+                const tbody = document.getElementById('adminEventsTable');
+                
+                if (!events || events.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-gray-500">No events found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = events.map(event => `
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-4">
+                            <div class="font-semibold text-gray-900">${event.title}</div>
+                            <div class="text-xs text-gray-500">${event.organizer}</div>
+                        </td>
+                        <td class="p-4 text-sm text-gray-600">${utils.formatDate(event.date)}</td>
+                        <td class="p-4">
+                            <span class="${utils.getCategoryColor(event.category)} px-2 py-1 rounded text-xs font-semibold uppercase">
+                                ${event.category}
+                            </span>
+                        </td>
+                        <td class="p-4">
+                            <span class="${event.status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} px-2 py-1 rounded-full text-xs font-bold uppercase">
+                                ${event.status}
+                            </span>
+                        </td>
+                        <td class="p-4 text-sm text-gray-600">${event.registration_count || 0}</td>
+                        <td class="p-4">
+                            <div class="flex space-x-2">
+                                ${auth.profile?.role === 'superadmin' && event.status !== 'approved' ? `
+                                    <button onclick="admin.approveEvent('${event.id}')" class="text-green-600 hover:text-green-800" title="Approve">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="admin.deleteEvent('${event.id}')" class="text-red-600 hover:text-red-800" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            },
+            
+            async loadRegistrationsTable() {
+                let query = supabaseClient
+                    .from('registrations')
+                    .select('*, events(title)')
+                    .order('created_at', { ascending: false });
+                
+                const { data: registrations, error } = await query;
+                
+                if (error) {
+                    console.error('Error loading registrations:', error);
+                    return;
+                }
+                
+                const tbody = document.getElementById('adminRegistrationsTable');
+                
+                if (!registrations || registrations.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-gray-500">No registrations yet</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = registrations.map(reg => `
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-4 font-medium text-gray-900">${reg.name}</td>
+                        <td class="p-4 text-sm text-gray-600">${reg.events?.title || 'Unknown'}</td>
+                        <td class="p-4 text-sm font-mono text-gray-600">${reg.phone}</td>
+                        <td class="p-4 text-sm text-gray-600">${utils.formatDate(reg.created_at)}</td>
+                        <td class="p-4">
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-bold">
+                                ${reg.status}
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            },
+            
+            async approveEvent(eventId) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('events')
+                        .update({ status: 'approved' })
+                        .eq('id', eventId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadEventsTable();
+                    await this.loadStats();
+                    ui.showToast('Success', 'Event approved successfully!', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async deleteEvent(eventId) {
+                if (!confirm('Are you sure you want to delete this event?')) return;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('events')
+                        .delete()
+                        .eq('id', eventId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadEventsTable();
+                    await this.loadStats();
+                    ui.showToast('Deleted', 'Event has been removed.', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            switchTab(tab) {
+                document.getElementById('panel-events').classList.add('hidden');
+                document.getElementById('panel-registrations').classList.add('hidden');
+                document.getElementById('panel-queries').classList.add('hidden');
+                
+                document.querySelectorAll('.admin-tab').forEach(t => {
+                    t.classList.remove('border-primary-500', 'text-primary-600');
+                    t.classList.add('border-transparent', 'text-gray-500');
+                });
+                
+                document.getElementById(`panel-${tab}`).classList.remove('hidden');
+                const activeTab = document.getElementById(`tab-${tab}`);
+                activeTab.classList.remove('border-transparent', 'text-gray-500');
+                activeTab.classList.add('border-primary-500', 'text-primary-600');
+            },
+            
+            async exportRegistrations() {
+                const { data: registrations, error } = await supabaseClient
+                    .from('registrations')
+                    .select('*, events(title)');
+                
+                if (error || !registrations) {
+                    ui.showToast('Error', 'Failed to export data', 'error');
+                    return;
+                }
+                
+                const headers = ['Name', 'Event', 'Phone', 'Email', 'Date', 'Status'];
+                const rows = registrations.map(reg => [
+                    reg.name,
+                    reg.events?.title || 'Unknown',
+                    reg.phone,
+                    reg.email || '',
+                    reg.created_at,
+                    reg.status
+                ]);
+                
+                const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `registrations_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                
+                ui.showToast('Export', 'Downloading registrations CSV...', 'success');
+            }
+        };
+
+        // ==========================================
+        // SUPERADMIN MODULE
+        // ==========================================
+        const superadmin = {
+            currentTab: 'overview',
+            allEvents: [],
+            allUsers: [],
+            allAds: [],
+            
+            async load() {
+                if (!auth.hasRole(['superadmin'])) {
+                    router.navigate('login');
+                    return;
+                }
+                
+                await this.loadOverview();
+                await this.loadEventReview();
+                await this.loadUsers();
+                await this.loadAds();
+                await this.loadCommunities();
+            },
+            
+            switchTab(tab) {
+                this.currentTab = tab;
+                
+                document.querySelectorAll('.superadmin-section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                document.querySelectorAll('.sidebar-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                document.getElementById(`superadmin-${tab}`).classList.remove('hidden');
+                document.getElementById(`sidebar-${tab}`).classList.add('active');
+                
+                if (tab === 'overview') this.loadOverview();
+                if (tab === 'event-review') this.loadEventReview();
+                if (tab === 'admin-users') this.loadUsers();
+                if (tab === 'ads') this.loadAds();
+                if (tab === 'communities') this.loadCommunities();
+            },
+            
+            async loadOverview() {
+                try {
+                    const { count: totalEvents } = await supabaseClient
+                        .from('events')
+                        .select('*', { count: 'exact', head: true });
+                    
+                    const { count: pending } = await supabaseClient
+                        .from('events')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('status', 'pending');
+                    
+                    const { count: approved } = await supabaseClient
+                        .from('events')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('status', 'approved');
+                    
+                    const { count: rejected } = await supabaseClient
+                        .from('events')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('status', 'rejected');
+                    
+                    const { count: communities } = await supabaseClient
+                        .from('profiles')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('role', 'admin');
+                    
+                    const { count: admins } = await supabaseClient
+                        .from('profiles')
+                        .select('*', { count: 'exact', head: true })
+                        .in('role', ['admin', 'superadmin']);
+                    
+                    document.getElementById('sa-stat-total-events').textContent = totalEvents || 0;
+                    document.getElementById('sa-stat-pending').textContent = pending || 0;
+                    document.getElementById('sa-stat-approved').textContent = approved || 0;
+                    document.getElementById('sa-stat-rejected').textContent = rejected || 0;
+                    document.getElementById('sa-stat-communities').textContent = communities || 0;
+                    document.getElementById('sa-stat-admins').textContent = admins || 0;
+                    
+                    const { data: recentEvents } = await supabaseClient
+                        .from('events')
+                        .select('*')
+                        .order('created_at', { ascending: false })
+                        .limit(5);
+                    
+                    const tbody = document.getElementById('sa-recent-events');
+                    if (recentEvents && recentEvents.length > 0) {
+                        tbody.innerHTML = recentEvents.map(e => `
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-medium text-gray-900">${e.title}</td>
+                                <td class="p-4 text-sm text-gray-600">${e.organizer}</td>
+                                <td class="p-4 text-sm text-gray-600">${utils.formatDate(e.date)}</td>
+                                <td class="p-4">
+                                    <span class="${e.status === 'approved' ? 'bg-green-100 text-green-800' : e.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} px-2 py-1 rounded-full text-xs font-bold">
+                                        ${e.status}
+                                    </span>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-gray-500">No recent events</td></tr>';
+                    }
+                } catch (error) {
+                    console.error('Error loading overview:', error);
+                }
+            },
+            
+            async loadEventReview() {
+                try {
+                    const { data: events, error } = await supabaseClient
+                        .from('events')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+                    
+                    if (error) throw error;
+                    this.allEvents = events || [];
+                    this.renderEventReviewTable(this.allEvents);
+                } catch (error) {
+                    console.error('Error loading events:', error);
+                }
+            },
+            
+            renderEventReviewTable(events) {
+                const tbody = document.getElementById('sa-event-review-table');
+                
+                if (!events || events.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-gray-500">No events found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = events.map(e => `
+                    <tr class="hover:bg-gray-50" id="sa-event-row-${e.id}">
+                        <td class="p-4">
+                            <span id="sa-title-text-${e.id}" class="font-medium text-gray-900">${e.title}</span>
+                            <input type="text" id="sa-title-input-${e.id}" value="${e.title}" class="hidden border rounded px-2 py-1 text-sm w-full">
+                        </td>
+                        <td class="p-4 text-sm text-gray-600">${e.organizer}</td>
+                        <td class="p-4">
+                            <span id="sa-date-text-${e.id}">${e.date}</span>
+                            <input type="date" id="sa-date-input-${e.id}" value="${e.date}" class="hidden border rounded px-2 py-1 text-sm">
+                        </td>
+                        <td class="p-4">
+                            <span class="${e.status === 'approved' ? 'bg-green-100 text-green-800' : e.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : e.status === 'cancelled' ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'} px-2 py-1 rounded-full text-xs font-bold">
+                                ${e.status}
+                            </span>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex space-x-2">
+                                <button onclick="superadmin.enableInlineEdit('${e.id}')" id="sa-edit-btn-${e.id}" class="text-blue-600 hover:text-blue-800" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="superadmin.saveInlineEdit('${e.id}')" id="sa-save-btn-${e.id}" class="hidden text-green-600 hover:text-green-800" title="Save">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button onclick="superadmin.cancelInlineEdit('${e.id}')" id="sa-cancel-btn-${e.id}" class="hidden text-gray-600 hover:text-gray-800" title="Cancel">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                ${e.status !== 'approved' ? `
+                                    <button onclick="superadmin.updateEventStatus('${e.id}', 'approved')" class="text-green-600 hover:text-green-800" title="Approve">
+                                        <i class="fas fa-check-circle"></i>
+                                    </button>
+                                ` : ''}
+                                ${e.status !== 'cancelled' ? `
+                                    <button onclick="superadmin.updateEventStatus('${e.id}', 'cancelled')" class="text-yellow-600 hover:text-yellow-800" title="Cancel">
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="superadmin.deleteEvent('${e.id}')" class="text-red-600 hover:text-red-800" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            },
+            
+            filterEvents() {
+                const filter = document.getElementById('sa-event-filter').value;
+                if (filter === 'all') {
+                    this.renderEventReviewTable(this.allEvents);
+                } else {
+                    const filtered = this.allEvents.filter(e => e.status === filter);
+                    this.renderEventReviewTable(filtered);
+                }
+            },
+            
+            enableInlineEdit(eventId) {
+                document.getElementById(`sa-title-text-${eventId}`).classList.add('hidden');
+                document.getElementById(`sa-date-text-${eventId}`).classList.add('hidden');
+                document.getElementById(`sa-title-input-${eventId}`).classList.remove('hidden');
+                document.getElementById(`sa-date-input-${eventId}`).classList.remove('hidden');
+                document.getElementById(`sa-edit-btn-${eventId}`).classList.add('hidden');
+                document.getElementById(`sa-save-btn-${eventId}`).classList.remove('hidden');
+                document.getElementById(`sa-cancel-btn-${eventId}`).classList.remove('hidden');
+            },
+            
+            cancelInlineEdit(eventId) {
+                document.getElementById(`sa-title-text-${eventId}`).classList.remove('hidden');
+                document.getElementById(`sa-date-text-${eventId}`).classList.remove('hidden');
+                document.getElementById(`sa-title-input-${eventId}`).classList.add('hidden');
+                document.getElementById(`sa-date-input-${eventId}`).classList.add('hidden');
+                document.getElementById(`sa-edit-btn-${eventId}`).classList.remove('hidden');
+                document.getElementById(`sa-save-btn-${eventId}`).classList.add('hidden');
+                document.getElementById(`sa-cancel-btn-${eventId}`).classList.add('hidden');
+            },
+            
+            async saveInlineEdit(eventId) {
+                const newTitle = document.getElementById(`sa-title-input-${eventId}`).value;
+                const newDate = document.getElementById(`sa-date-input-${eventId}`).value;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('events')
+                        .update({ title: newTitle, date: newDate })
+                        .eq('id', eventId);
+                    
+                    if (error) throw error;
+                    
+                    document.getElementById(`sa-title-text-${eventId}`).textContent = newTitle;
+                    document.getElementById(`sa-date-text-${eventId}`).textContent = newDate;
+                    this.cancelInlineEdit(eventId);
+                    ui.showToast('Success', 'Event updated', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async updateEventStatus(eventId, newStatus) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('events')
+                        .update({ status: newStatus })
+                        .eq('id', eventId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadEventReview();
+                    ui.showToast('Success', `Event ${newStatus}`, 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async deleteEvent(eventId) {
+                if (!confirm('Are you sure you want to delete this event?')) return;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('events')
+                        .delete()
+                        .eq('id', eventId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadEventReview();
+                    ui.showToast('Deleted', 'Event removed', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async loadUsers() {
+                try {
+                    const { data: users, error } = await supabaseClient
+                        .from('profiles')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+                    
+                    if (error) throw error;
+                    this.allUsers = users || [];
+                    
+                    const tbody = document.getElementById('sa-users-table');
+                    
+                    if (!users || users.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-gray-500">No users found</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = users.map(u => `
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-medium text-gray-900">${u.full_name || 'N/A'}</td>
+                            <td class="p-4 text-sm text-gray-600">${u.email}</td>
+                            <td class="p-4">
+                                <select onchange="superadmin.updateUserRole('${u.id}', this.value)" class="border rounded px-2 py-1 text-sm ${u.role === 'superadmin' ? 'bg-purple-100 text-purple-800' : u.role === 'admin' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}">
+                                    <option value="user" ${u.role === 'user' ? 'selected' : ''}>User</option>
+                                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                                    <option value="superadmin" ${u.role === 'superadmin' ? 'selected' : ''}>Superadmin</option>
+                                </select>
+                            </td>
+                            <td class="p-4 text-sm text-gray-600">${utils.formatDate(u.created_at)}</td>
+                            <td class="p-4">
+                                <button onclick="superadmin.deleteUser('${u.id}')" class="text-red-600 hover:text-red-800" title="Delete User">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                    
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                }
+            },
+            
+            async updateUserRole(userId, newRole) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('profiles')
+                        .update({ role: newRole })
+                        .eq('id', userId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadUsers();
+                    ui.showToast('Success', 'User role updated', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async deleteUser(userId) {
+                if (!confirm('Are you sure you want to delete this user?')) return;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('profiles')
+                        .delete()
+                        .eq('id', userId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadUsers();
+                    ui.showToast('Deleted', 'User removed', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async loadAds() {
+                try {
+                    const { data: ads, error } = await supabaseClient
+                        .from('ads')
+                        .select('*')
+                        .order('created_at', { ascending: false });
+                    
+                    if (error) throw error;
+                    this.allAds = ads || [];
+                    
+                    const container = document.getElementById('sa-ads-grid');
+                    
+                    if (!ads || ads.length === 0) {
+                        container.innerHTML = '<p class="text-gray-500 col-span-3 text-center py-8">No ads yet</p>';
+                        return;
+                    }
+                    
+                    container.innerHTML = ads.map(ad => `
+                        <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
+                            <div class="h-32 bg-gray-100 flex items-center justify-center">
+                                ${ad.image ? `<img src="${ad.image}" alt="" class="h-full w-full object-cover">` : '<i class="fas fa-ad text-4xl text-gray-300"></i>'}
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-gray-900 mb-1">${ad.title}</h4>
+                                <p class="text-sm text-gray-500 mb-3">${ad.position}</p>
+                                <div class="flex items-center justify-between">
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" ${ad.active ? 'checked' : ''} onchange="superadmin.toggleAd('${ad.id}', this.checked)" class="sr-only peer">
+                                        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                                        <span class="ml-2 text-sm text-gray-600">${ad.active ? 'Active' : 'Inactive'}</span>
+                                    </label>
+                                    <button onclick="superadmin.deleteAd('${ad.id}')" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                } catch (error) {
+                    console.error('Error loading ads:', error);
+                }
+            },
+            
+            openAddAdModal() {
+                document.getElementById('addAdModal').classList.add('active');
+            },
+            
+            closeAddAdModal() {
+                document.getElementById('addAdModal').classList.remove('active');
+                document.getElementById('addAdForm').reset();
+            },
+            
+            async handleAddAd(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('adTitle').value;
+                const link = document.getElementById('adLink').value;
+                const image = document.getElementById('adImage').value;
+                const position = document.getElementById('adPosition').value;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('ads')
+                        .insert([{ title, link, image, position, active: true }]);
+                    
+                    if (error) throw error;
+                    
+                    this.closeAddAdModal();
+                    await this.loadAds();
+                    ui.showToast('Success', 'Ad added successfully', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async toggleAd(adId, isActive) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('ads')
+                        .update({ active: isActive })
+                        .eq('id', adId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadAds();
+                    ui.showToast('Success', `Ad ${isActive ? 'activated' : 'deactivated'}`, 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async deleteAd(adId) {
+                if (!confirm('Delete this ad?')) return;
+                
+                try {
+                    const { error } = await supabaseClient
+                        .from('ads')
+                        .delete()
+                        .eq('id', adId);
+                    
+                    if (error) throw error;
+                    
+                    await this.loadAds();
+                    ui.showToast('Deleted', 'Ad removed', 'success');
+                    
+                } catch (error) {
+                    ui.showToast('Error', error.message, 'error');
+                }
+            },
+            
+            async loadCommunities() {
+                try {
+                    const { data: communities, error } = await supabaseClient
+                        .from('profiles')
+                        .select('*')
+                        .eq('role', 'admin');
+                    
+                    if (error) throw error;
+                    
+                    const container = document.getElementById('sa-communities-list');
+                    
+                    if (!communities || communities.length === 0) {
+                        container.innerHTML = '<p class="text-gray-500 col-span-3 text-center py-8">No communities found</p>';
+                        return;
+                    }
+                    
+                    container.innerHTML = communities.map(c => `
+                        <div class="bg-white p-4 rounded-xl shadow-md border border-gray-200">
+                            <div class="flex items-center mb-2">
+                                <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-users text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900">${c.full_name || 'Community'}</h4>
+                                    <p class="text-sm text-gray-500">${c.email}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                } catch (error) {
+                    console.error('Error loading communities:', error);
+                }
+            },
+            
+            toggleSetting(setting) {
+                const isEnabled = document.getElementById(`setting-${setting}`).checked;
+                ui.showToast('Settings', `${setting} mode ${isEnabled ? 'enabled' : 'disabled'}`, 'success');
+            }
+        };
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.ui = ui;
+        window.router = router;
+        window.auth = auth;
+        window.events = events;
+        window.admin = admin;
+        window.superadmin = superadmin;
+        window.utils = utils;
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            AOS.init({
+                duration: 800,
+                once: true,
+                offset: 100
+            });
+            
+            await auth.init();
+            events.initRealtime();
+            router.init();
+            
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.classList.add('shadow-md');
+                } else {
+                    nav.classList.remove('shadow-md');
+                }
+            });
+            
+            window.onclick = function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            };
+        });
+    </script>
+</body>
+</html>
